@@ -42,6 +42,10 @@ Bun.serve({
   port,
   async fetch(request) {
     if (new URL(request.url).pathname !== "/mcp") return new Response("not found", { status: 404 });
+    // The per-request server cannot keep a standalone event stream open.
+    if (request.method === "GET") {
+      return new Response(null, { status: 405, headers: { Allow: "POST, DELETE", "Cache-Control": "no-store" } });
+    }
     const server = createMcpServer(db, sessionUser);
     const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     await server.connect(transport);
